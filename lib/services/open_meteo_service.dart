@@ -49,11 +49,23 @@ class OpenMeteoService {
 
   /// Previsão completa (atual + horário + 9 dias + qualidade do ar).
   ///
-  /// Em caso de falha de rede, cai de volta para o cache local (última
-  /// resposta salva, mesmo que antiga) com `fromCache: true`.
-  Future<WeatherBundle> fetchBundle(City city) async {
+  /// - `bypassFreshCache: false` (padrão): se o cache tiver menos de 30 min,
+  ///   devolve ele imediatamente (abertura instantânea, sem rede).
+  /// - Em caso de falha de rede, cai de volta para o cache local (última
+  ///   resposta salva, mesmo que antiga) com `fromCache: true`.
+  Future<WeatherBundle> fetchBundle(City city,
+      {bool bypassFreshCache = false}) async {
     final cache = await CacheStore.load();
     final cacheKey = 'wx_bundle_${city.id}';
+    if (!bypassFreshCache) {
+      final fresh = await cache.read(cacheKey);
+      if (fresh != null) {
+        final f = fresh.body['forecast'] as Map<String, dynamic>;
+        final a = fresh.body['aq'] as Map<String, dynamic>?;
+        return _buildBundle(f, a,
+            fetchedAt: fresh.savedAt, fromCache: true);
+      }
+    }
     try {
       final forecastUri = Uri.https(_forecastHost, '/v1/forecast', {
         'latitude': '${city.latitude}',

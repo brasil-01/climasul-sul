@@ -124,11 +124,27 @@ final favoritesProvider =
         (ref) => FavoritesNotifier());
 
 // ── Dados de clima ───────────────────────────────────────────────────
+
+/// Incrementado a cada refresh forçado (timer de 30 min · voltar do background).
+/// Enquanto for 0, o provider pode devolver o cache de até 30 min na hora.
+final networkNonceProvider = StateProvider<int>((ref) => 0);
+
 final weatherBundleProvider =
     FutureProvider.family<WeatherBundle, String>((ref, cityId) async {
+  final nonce = ref.watch(networkNonceProvider);
   final service = ref.watch(openMeteoServiceProvider);
-  return service.fetchBundle(cityById(cityId));
+  return service.fetchBundle(cityById(cityId),
+      bypassFreshCache: nonce > 0);
 });
+
+/// Força recarga completa via rede (previsão + região + INMET + radar).
+void refreshAllData(WidgetRef ref) {
+  ref.read(networkNonceProvider.notifier).state++;
+  ref.invalidate(weatherBundleProvider);
+  ref.invalidate(regionSnapshotProvider);
+  ref.invalidate(inmetOfficialProvider);
+  ref.invalidate(radarFramesProvider);
+}
 
 /// Panorama das 33 cidades (atual + 4 dias), em uma única chamada em lote.
 final regionSnapshotProvider =

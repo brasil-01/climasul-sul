@@ -28,8 +28,7 @@ class HomeScreen extends ConsumerWidget {
     final bundleAsync = ref.watch(weatherBundleProvider(city.id));
 
     Future<void> refresh() async {
-      ref.invalidate(weatherBundleProvider(city.id));
-      ref.invalidate(regionSnapshotProvider);
+      refreshAllData(ref);
       try {
         await ref.read(weatherBundleProvider(city.id).future);
       } catch (_) {/* erro já tratado na UI */}
@@ -44,7 +43,7 @@ class HomeScreen extends ConsumerWidget {
         error: (error, _) => _ErrorView(
           cityName: city.name,
           message: error.toString(),
-          onRetry: () => ref.invalidate(weatherBundleProvider(city.id)),
+          onRetry: () => refreshAllData(ref),
         ),
         data: (bundle) => _HomeBody(city: city, bundle: bundle),
       ),
@@ -690,6 +689,16 @@ class _LoadingView extends StatelessWidget {
                   color: context.cl.textSecondary,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Sua conexão pode estar lenta — aguarde ou puxe para atualizar.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: context.cl.textTertiary,
+                  fontSize: 11.5,
+                  height: 1.4,
                 ),
               ),
             ],

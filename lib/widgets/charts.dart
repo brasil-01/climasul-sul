@@ -176,7 +176,7 @@ class PrecipChart extends StatelessWidget {
                 reservedSize: 20,
                 getTitlesWidget: (value, _) {
                   final i = value.round();
-                  if (i < 0 || i >= visible.length) {
+                  if (i < 0 || i >= visible.length || i % 6 != 0) {
                     return const SizedBox.shrink();
                   }
                   return Padding(

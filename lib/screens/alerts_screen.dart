@@ -26,9 +26,7 @@ class AlertsScreen extends ConsumerWidget {
       color: AppColors.sun,
       backgroundColor: context.cl.surfaceAlt,
       onRefresh: () async {
-        ref.invalidate(weatherBundleProvider(city.id));
-        ref.invalidate(regionSnapshotProvider);
-        ref.invalidate(inmetOfficialProvider);
+        refreshAllData(ref);
         try {
           await ref.read(inmetOfficialProvider.future);
         } catch (_) {}

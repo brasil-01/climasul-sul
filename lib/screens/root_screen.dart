@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,11 +13,52 @@ import 'radar_screen.dart';
 
 /// Shell do app: fundo azul profundo + navegação inferior de 5 destinos
 /// (Início · Radar · Alertas · Cidades · Mais).
-class RootScreen extends ConsumerWidget {
+class RootScreen extends ConsumerStatefulWidget {
   const RootScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RootScreen> createState() => _RootScreenState();
+}
+
+class _RootScreenState extends ConsumerState<RootScreen>
+    with WidgetsBindingObserver {
+  static const _autoRefreshInterval = Duration(minutes: 30);
+  static const _minResumeGap = Duration(minutes: 5);
+
+  Timer? _timer;
+  DateTime? _lastRefresh;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _timer = Timer.periodic(_autoRefreshInterval, (_) => _refresh());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Ao voltar do background, atualiza se os dados estiverem velhos (>5 min).
+    if (state == AppLifecycleState.resumed &&
+        (_lastRefresh == null ||
+            DateTime.now().difference(_lastRefresh!) > _minResumeGap)) {
+      _refresh();
+    }
+  }
+
+  void _refresh() {
+    _lastRefresh = DateTime.now();
+    refreshAllData(ref);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final tab = ref.watch(tabIndexProvider);
     final alertCount = ref.watch(activeAlertCountProvider);
 
