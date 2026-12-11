@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../services/location_service.dart';
 import '../state/providers.dart';
 import '../theme/app_theme.dart';
 import 'alerts_screen.dart';
@@ -33,6 +34,23 @@ class _RootScreenState extends ConsumerState<RootScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _timer = Timer.periodic(_autoRefreshInterval, (_) => _refresh());
+    // Primeiro uso (sem cidade salva): tenta detectar a localização.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _autoDetect());
+  }
+
+  Future<void> _autoDetect() async {
+    final res = await maybeAutoDetect(ref);
+    if (!mounted || res == null) return;
+    if (res.outcome == LocationOutcome.ok && res.city != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              'Localização detectada: ${res.city!.name} — acompanhando.'),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
   }
 
   @override

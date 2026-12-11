@@ -2,6 +2,10 @@
     <!-- Necessário para buscar previsão/alertas/radar na rede em builds release.
          (O template do Flutter declara INTERNET só nos manifests debug/profile.) -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Localização aproximada para detectar a cidade coberta mais próxima.
+         Dados ficam no aparelho; nada é enviado a servidor. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <application
         android:label="ClimaSul"
         android:name="${applicationName}"

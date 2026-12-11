@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/cities.dart';
+import '../services/location_service.dart';
 import '../state/providers.dart';
 import '../theme/app_theme.dart';
 import '../utils/text.dart';
@@ -144,6 +145,69 @@ class _CityPickerSheetState extends ConsumerState<CityPickerSheet> {
                         color: AppColors.sky, width: 1.3),
                   ),
                 ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Consumer(
+                builder: (context, ref, _) {
+                  final detecting = ref.watch(locationDetectingProvider);
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: detecting
+                        ? null
+                        : () async {
+                            final res = await useMyLocation(ref);
+                            if (context.mounted &&
+                                res.outcome == LocationOutcome.ok) {
+                              Navigator.of(context).pop();
+                            } else if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                      'Não foi possível detectar a localização. Ative o GPS e permita o acesso.'),
+                                ),
+                              );
+                            }
+                          },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.sky.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: AppColors.sky.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      child: Row(
+                        children: [
+                          Icon(Icons.near_me_rounded,
+                              size: 18, color: AppColors.sky),
+                          const SizedBox(width: 10),
+                          const Expanded(
+                            child: Text('Usar minha localização',
+                                style: TextStyle(
+                                    color: AppColors.sky,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700)),
+                          ),
+                          if (detecting)
+                            const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: AppColors.sky),
+                            )
+                          else
+                            const Icon(Icons.chevron_right_rounded,
+                                color: AppColors.sky),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
             const SizedBox(height: 10),

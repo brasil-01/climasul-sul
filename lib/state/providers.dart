@@ -6,8 +6,10 @@ import '../data/cities.dart';
 import '../models/weather.dart';
 import '../services/alerts_engine.dart';
 import '../services/inmet_official_service.dart';
+import '../services/location_service.dart';
 import '../services/open_meteo_service.dart';
 import '../services/rainviewer_service.dart';
+import '../utils/geo.dart';
 
 // ── Serviços ─────────────────────────────────────────────────────────
 final openMeteoServiceProvider =
@@ -122,6 +124,101 @@ class FavoritesNotifier extends StateNotifier<Set<String>> {
 final favoritesProvider =
     StateNotifierProvider<FavoritesNotifier, Set<String>>(
         (ref) => FavoritesNotifier());
+
+// ── Cidades detectadas por GPS (histórico local, máx. 6) ─────────────
+class DetectedCitiesNotifier extends StateNotifier<List<String>> {
+  DetectedCitiesNotifier() : super(const []) {
+    _load();
+  }
+
+  static const _key = 'detected_cities';
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList(_key);
+      if (saved != null) {
+        state = saved
+            .where((id) => allCities.any((c) => c.id == id))
+            .take(6)
+            .toList();
+      }
+    } catch (_) {}
+  }
+
+  Future<void> add(String id) async {
+    state = mergeDetected(state, id);
+    await _persist();
+  }
+
+  Future<void> remove(String id) async {
+    state = state.where((e) => e != id).toList();
+    await _persist();
+  }
+
+  Future<void> _persist() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_key, state);
+    } catch (_) {}
+  }
+}
+
+final detectedCitiesProvider =
+    StateNotifierProvider<DetectedCitiesNotifier, List<String>>(
+        (ref) => DetectedCitiesNotifier());
+
+/// true enquanto uma detecção (GPS) está em andamento.
+final locationDetectingProvider = StateProvider<bool>((ref) => false);
+
+final locationServiceProvider =
+    Provider<LocationService>((ref) => const LocationService());
+
+/// Resultado de um "usar minha localização".
+class UseLocationResult {
+  const UseLocationResult(this.outcome, {this.city, this.distanceKm});
+
+  final LocationOutcome outcome;
+  final City? city;
+  final double? distanceKm;
+}
+
+/// Detecta a cidade coberta mais próxima e a seleciona.
+/// Nunca lança exceção: falhas viram [UseLocationResult] com outcome != ok.
+Future<UseLocationResult> useMyLocation(WidgetRef ref) async {
+  if (ref.read(locationDetectingProvider)) {
+    return const UseLocationResult(LocationOutcome.unavailable);
+  }
+  ref.read(locationDetectingProvider.notifier).state = true;
+  try {
+    final result = await ref.read(locationServiceProvider).detect();
+    if (result.position == null) {
+      return UseLocationResult(result.outcome);
+    }
+    final nearest = nearestCityOf(
+        result.position!.latitude, result.position!.longitude);
+    await ref.read(selectedCityIdProvider.notifier).select(nearest.city.id);
+    await ref.read(detectedCitiesProvider.notifier).add(nearest.city.id);
+    return UseLocationResult(LocationOutcome.ok,
+        city: nearest.city, distanceKm: nearest.distanceKm);
+  } finally {
+    ref.read(locationDetectingProvider.notifier).state = false;
+  }
+}
+
+/// Detecção silenciosa no primeiro uso do app (sem cidade salva).
+/// Retorna o resultado para a UI decidir se mostra feedback.
+Future<UseLocationResult?> maybeAutoDetect(WidgetRef ref) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('auto_detect_done') ?? false) return null;
+    await prefs.setBool('auto_detect_done', true);
+    if (prefs.containsKey('selected_city')) return null;
+    return await useMyLocation(ref);
+  } catch (_) {
+    return null;
+  }
+}
 
 // ── Dados de clima ───────────────────────────────────────────────────
 
