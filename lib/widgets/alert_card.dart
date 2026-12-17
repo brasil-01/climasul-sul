@@ -123,7 +123,7 @@ class OfficialAlertCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     matched == 0
-                        ? 'Aviso estadual para o RS (${alert.municipiosAfetados} municípios no país)'
+                        ? 'Aviso para a Região Sul (${alert.municipiosAfetados} municípios no país)'
                         : matched >= total
                             ? 'Atinge todas as $total cidades da cobertura ClimaSul'
                             : 'Atinge $matched ${matched == 1 ? 'cidade' : 'cidades'} da cobertura',

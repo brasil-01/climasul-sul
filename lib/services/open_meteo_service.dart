@@ -118,42 +118,52 @@ class OpenMeteoService {
     }
   }
 
-  /// Uma única chamada em lote (latitudes/longitudes separadas por vírgula)
-  /// com a situação atual e a prévia diária das 4 dias para todas as cidades.
+  /// Varredura em lote (blocos de 50) com a situação atual e a prévia
+  /// diária de 4 dias para todas as cidades cobertas.
   Future<RegionSnapshot> fetchRegion(List<City> cities) async {
     final cache = await CacheStore.load();
     const cacheKey = 'wx_region_v1';
     try {
-      final lats = cities.map((c) => c.latitude).join(',');
-      final lngs = cities.map((c) => c.longitude).join(',');
-      final query =
-          'latitude=$lats&longitude=$lngs&current=$_regionCurrentParams'
-          '&daily=$_regionDailyParams&timezone=America/Sao_Paulo&forecast_days=4';
-      final uri = Uri(scheme: 'https', host: _forecastHost, path: '/v1/forecast', query: query);
-      // A varredura em lote (33 cidades) é mais pesada que uma chamada comum;
-      // tenta até 3 vezes com espera progressiva antes de desistir.
-      http.Response? resp;
-      Object? lastError;
-      for (var attempt = 0; attempt < 3; attempt++) {
-        try {
-          final r = await _client.get(uri).timeout(const Duration(seconds: 18));
-          if (r.statusCode == 200) {
-            resp = r;
-            break;
+      // Cobertura completa (~138 municípios) excede o limite prático de URL;
+      // consulta em blocos de 50 e concatena na ordem original.
+      const chunk = 50;
+      final list = <Map<String, dynamic>>[];
+      for (var start = 0; start < cities.length; start += chunk) {
+        final end = (start + chunk).clamp(0, cities.length);
+        final sub = cities.sublist(start, end);
+        final lats = sub.map((c) => c.latitude).join(',');
+        final lngs = sub.map((c) => c.longitude).join(',');
+        final query =
+            'latitude=$lats&longitude=$lngs&current=$_regionCurrentParams'
+            '&daily=$_regionDailyParams&timezone=America/Sao_Paulo&forecast_days=4';
+        final uri = Uri(scheme: 'https', host: _forecastHost, path: '/v1/forecast', query: query);
+        // A varredura em lote é mais pesada que uma chamada comum;
+        // tenta até 3 vezes com espera progressiva antes de desistir do bloco.
+        http.Response? resp;
+        Object? lastError;
+        for (var attempt = 0; attempt < 3; attempt++) {
+          try {
+            final r = await _client.get(uri).timeout(const Duration(seconds: 18));
+            if (r.statusCode == 200) {
+              resp = r;
+              break;
+            }
+            lastError = OpenMeteoException('HTTP ${r.statusCode}');
+          } catch (e) {
+            lastError = e;
           }
-          lastError = OpenMeteoException('HTTP ${r.statusCode}');
-        } catch (e) {
-          lastError = e;
+          if (attempt < 2) {
+            await Future<void>.delayed(Duration(seconds: attempt + 1));
+          }
         }
-        if (attempt < 2) {
-          await Future<void>.delayed(Duration(seconds: attempt + 1));
+        if (resp == null) {
+          throw OpenMeteoException('HTTP após 3 tentativas ($lastError)');
         }
+        final decoded = jsonDecode(resp.body);
+        list.addAll(decoded is List
+            ? decoded.cast<Map<String, dynamic>>()
+            : [decoded as Map<String, dynamic>]);
       }
-      if (resp == null) {
-        throw OpenMeteoException('HTTP após 3 tentativas ($lastError)');
-      }
-      final decoded = jsonDecode(resp.body);
-      final list = decoded is List ? decoded.cast<Map<String, dynamic>>() : [decoded as Map<String, dynamic>];
       await cache.write(cacheKey, {'list': list, 'ids': cities.map((c) => c.id).toList()});
       return RegionSnapshot.fromList(cities, list);
     } catch (error) {

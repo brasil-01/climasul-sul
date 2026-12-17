@@ -8,7 +8,7 @@ import '../state/providers.dart';
 import '../theme/app_theme.dart';
 import '../utils/weather_codes.dart';
 
-/// Lista das 33 cidades, com busca, favoritas e situação atual (batch API).
+/// Lista de todas as cidades cobertas, com busca, favoritas e situação (batch API).
 class CitiesScreen extends ConsumerStatefulWidget {
   const CitiesScreen({super.key});
 
@@ -71,7 +71,7 @@ class _CitiesScreenState extends ConsumerState<CitiesScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            '33 cidades monitoradas · toque para acompanhar',
+            '${allCities.length} cidades no Sul · toque para acompanhar',
             style: TextStyle(color: context.cl.textSecondary, fontSize: 11.5),
           ),
           const SizedBox(height: 12),
@@ -224,12 +224,16 @@ class _CitiesScreenState extends ConsumerState<CitiesScreen> {
               _GroupHeader(
                 label: region.label,
                 count: citiesOf(region).length,
-                icon: region == Region.valeDosSinos
-                    ? Icons.terrain_rounded
-                    : Icons.location_city_rounded,
-                tint: region == Region.valeDosSinos
-                    ? AppColors.ok
-                    : AppColors.cyan,
+                icon: switch (region) {
+                  Region.rs => Icons.landscape_rounded,
+                  Region.sc => Icons.waves_rounded,
+                  Region.pr => Icons.park_rounded,
+                },
+                tint: switch (region) {
+                  Region.rs => AppColors.ok,
+                  Region.sc => AppColors.cyan,
+                  Region.pr => AppColors.sun,
+                },
               ),
               ...citiesOf(region).map((c) => _CityTile(
                     city: c,
@@ -423,12 +427,6 @@ class _CityTile extends ConsumerWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 1),
-                    Text(
-                      city.region.label,
-                      style: TextStyle(
-                          color: context.cl.textTertiary, fontSize: 9.5),
-                    ),
                   ],
                 ),
               ),
@@ -589,7 +587,7 @@ class _EmptyResult extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'A cobertura atual: Vale dos Sinos e Grande Porto Alegre.',
+            'A cobertura atual: RS, SC e PR — capitais e municípios com 50 mil+ habitantes.',
             style: TextStyle(color: context.cl.textTertiary, fontSize: 10.5),
           ),
         ],

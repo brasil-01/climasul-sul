@@ -102,8 +102,8 @@ class _CityPickerSheetState extends ConsumerState<CityPickerSheet> {
                       color: AppColors.sky.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: const Text(
-                      '33 cidades',
+                    child: Text(
+                      '${allCities.length} cidades',
                       style: TextStyle(
                         color: AppColors.sky,
                         fontSize: 11,
@@ -255,12 +255,16 @@ class _CityPickerSheetState extends ConsumerState<CityPickerSheet> {
                     for (final region in Region.values) ...[
                       _groupLabel(
                         region.label,
-                        region == Region.valeDosSinos
-                            ? Icons.terrain_rounded
-                            : Icons.location_city_rounded,
-                        region == Region.valeDosSinos
-                            ? AppColors.green
-                            : AppColors.sky,
+                        switch (region) {
+                          Region.rs => Icons.landscape_rounded,
+                          Region.sc => Icons.waves_rounded,
+                          Region.pr => Icons.park_rounded,
+                        },
+                        switch (region) {
+                          Region.rs => AppColors.green,
+                          Region.sc => AppColors.sky,
+                          Region.pr => AppColors.amber,
+                        },
                       ),
                       ...citiesOf(region).map((c) => _tile(
                             c,

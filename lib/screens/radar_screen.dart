@@ -11,7 +11,7 @@ import '../theme/app_theme.dart';
 import '../utils/format.dart';
 
 /// Radar de precipitação (RainViewer) sobre mapa escuro (Esri Dark Gray),
-/// com animação dos últimos quadros e marcadores das 33 cidades.
+/// com animação dos últimos quadros e marcadores das cidades cobertas.
 class RadarScreen extends ConsumerStatefulWidget {
   const RadarScreen({super.key});
 
@@ -70,13 +70,13 @@ class _RadarScreenState extends ConsumerState<RadarScreen> {
         FlutterMap(
           options: MapOptions(
             initialCenter: const LatLng(regionCenterLat, regionCenterLng),
-            initialZoom: 8.6,
-            minZoom: 6.6,
+            initialZoom: 5.6,
+            minZoom: 4.4,
             maxZoom: 13.5,
             cameraConstraint: CameraConstraint.containCenter(
               bounds: LatLngBounds(
-                const LatLng(-34.6, -58.5),
-                const LatLng(-26.2, -46.8),
+                const LatLng(-34.6, -57.8),
+                const LatLng(-22.4, -48.0),
               ),
             ),
             backgroundColor: const Color(0xFF051F38),
@@ -194,7 +194,7 @@ class _RadarScreenState extends ConsumerState<RadarScreen> {
                       ),
                     ),
                     Text(
-                      'Vale dos Sinos e RMPOA',
+                      'RS · SC · PR',
                       style: TextStyle(
                           color: const Color(0xFFA9BEDA), fontSize: 9.5),
                     ),
@@ -362,7 +362,7 @@ class _RadarScreenState extends ConsumerState<RadarScreen> {
                 Icon(Icons.location_on, size: 12, color: AppColors.cyan),
                 SizedBox(width: 5),
                 Text(
-                  '33 cidades',
+                  '${allCities.length} cidades',
                   style: TextStyle(
                     color: const Color(0xFFA9BEDA),
                     fontSize: 10,

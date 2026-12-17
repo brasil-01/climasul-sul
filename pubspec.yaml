@@ -1,7 +1,7 @@
 name: clima_sul
-description: "ClimaSul — o tempo da nossa região. Previsão do tempo, radar de chuva e alertas para o Vale dos Sinos e a Grande Porto Alegre (RS), com dados abertos do Open-Meteo e alertas oficiais do INMET."
+description: "ClimaSul — o tempo da nossa região. Previsão do tempo, radar de chuva e alertas para todo o Sul do Brasil (RS, SC e PR), com dados abertos do Open-Meteo e alertas oficiais do INMET."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.14.0

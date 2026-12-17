@@ -20,8 +20,9 @@ void main() {
   });
 
   group('cities registry', () {
-    test('contém 33 cidades e Taquara está presente', () {
-      expect(allCities.length, 33);
+    test('contém 138 cidades e a cobertura inclui os três estados', () {
+      expect(allCities.length, 138);
+      expect(allCities.map((c) => c.region).toSet(), {Region.rs, Region.sc, Region.pr});
       expect(allCities.any((c) => c.id == 'taquara'), isTrue);
     });
 
@@ -30,7 +31,7 @@ void main() {
         expect(ibgeCodeByCityId.containsKey(city.id), isTrue,
             reason: '${city.id} sem geocode IBGE');
       }
-      expect(ibgeCodeByCityId.length, 33);
+      expect(ibgeCodeByCityId.length, 138);
     });
 
     test('geocodes são únicos e têm 7 dígitos', () {

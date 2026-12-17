@@ -243,7 +243,7 @@ void refreshAllData(WidgetRef ref) {
   ref.invalidate(radarFramesProvider);
 }
 
-/// Panorama das 33 cidades (atual + 4 dias), em uma única chamada em lote.
+/// Panorama de todas as cidades cobertas (atual + 4 dias), em blocos de 50.
 final regionSnapshotProvider =
     FutureProvider<RegionSnapshot>((ref) async {
   final service = ref.watch(openMeteoServiceProvider);
@@ -272,11 +272,11 @@ final regionAlertsProvider = Provider<List<RegionAlertGroup>>((ref) {
 final inmetOfficialServiceProvider =
     Provider<InmetOfficialService>((ref) => InmetOfficialService());
 
-/// Feed oficial do INMET para RS (atualizado a cada ~10 min na fonte).
+/// Feed oficial do INMET para RS, SC e PR (atualizado a cada ~10 min na fonte).
 /// Falha → AsyncError; a UI cai graciosamente para a previsão automática.
 final inmetOfficialProvider = FutureProvider<InmetOfficialFeed>((ref) async {
   final svc = ref.watch(inmetOfficialServiceProvider);
-  return svc.fetchRsAlerts();
+  return svc.fetchSulAlerts();
 });
 
 /// Total exibido no badge da aba Alertas (INMET oficiais + derivados).

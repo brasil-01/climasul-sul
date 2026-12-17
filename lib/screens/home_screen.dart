@@ -129,7 +129,7 @@ class _HomeBody extends ConsumerWidget {
         // Chips rápidos (UV, AQI, chuva, atualização)
         _QuickChips(bundle: bundle, uvNow: uvNow, uvCat: uvCat),
         const SizedBox(height: 16),
-        // ── Cartão do Vale/Guaíba com a tagline ───────────────────
+        // ── Cartão institucional com a tagline ─────────────────────
         _SkylineCard(),
         const SizedBox(height: 20),
         // ── Próximas horas ────────────────────────────────────────

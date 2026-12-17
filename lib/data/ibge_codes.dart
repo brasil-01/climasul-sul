@@ -1,40 +1,143 @@
-/// Códigos IBGE dos municípios cobertos (fonte: IBGE — Serviços de Dados,
-/// API localidades/municipios). Usados para casar alertas oficiais do INMET
-/// (que listam `geocodes`) com as cidades monitoradas pelo ClimaSul.
+/// Códigos IBGE dos municípios cobertos (IBGE — Serviços de Dados).
 library;
 
 const Map<String, int> ibgeCodeByCityId = {
-  'novo_hamburgo': 4313409,
-  'sao_leopoldo': 4318705,
-  'campo_bom': 4303905,
-  'sapiranga': 4319901,
-  'estancia_velha': 4307609,
-  'portao': 4314803,
-  'dois_irmaos': 4306403,
-  'ivoti': 4310801,
-  'parobe': 4314050,
-  'igrejinha': 4310108,
-  'tres_coroas': 4321709,
-  'rolante': 4316006,
-  'nova_hartz': 4313060,
-  'ararica': 4300877,
-  'presidente_lucena': 4315149,
-  'santa_maria_do_herval': 4316956,
-  'morro_reuter': 4312476,
-  'picada_cafe': 4314423,
-  'tupandi': 4322251,
-  'linha_nova': 4311643,
-  'taquara': 4321204,
-  'porto_alegre': 4314902,
-  'canoas': 4304606,
-  'esteio': 4307708,
-  'sapucaia_do_sul': 4320008,
-  'gravatai': 4309209,
-  'cachoeirinha': 4303103,
-  'viamao': 4323002,
-  'alvorada': 4300604,
-  'guaiba': 4309308,
-  'eldorado_do_sul': 4306767,
-  'nova_santa_rita': 4313375,
-  'triunfo': 4322004,
+  'alegrete': 4300406, // Alegrete (RS)
+  'alvorada': 4300604, // Alvorada (RS)
+  'ararica': 4300877, // Araricá (RS)
+  'bage': 4301602, // Bagé (RS)
+  'bento_goncalves': 4302105, // Bento Gonçalves (RS)
+  'cachoeira_do_sul': 4303004, // Cachoeira do Sul (RS)
+  'cachoeirinha': 4303103, // Cachoeirinha (RS)
+  'camaqua': 4303509, // Camaquã (RS)
+  'campo_bom': 4303905, // Campo Bom (RS)
+  'canela': 4304408, // Canela (RS)
+  'cangucu': 4304507, // Canguçu (RS)
+  'canoas': 4304606, // Canoas (RS)
+  'capao_da_canoa': 4304630, // Capão da Canoa (RS)
+  'carazinho': 4304705, // Carazinho (RS)
+  'caxias_do_sul': 4305108, // Caxias do Sul (RS)
+  'cruz_alta': 4306106, // Cruz Alta (RS)
+  'dois_irmaos': 4306403, // Dois Irmãos (RS)
+  'eldorado_do_sul': 4306767, // Eldorado do Sul (RS)
+  'erechim': 4307005, // Erechim (RS)
+  'estancia_velha': 4307609, // Estância Velha (RS)
+  'esteio': 4307708, // Esteio (RS)
+  'farroupilha': 4307906, // Farroupilha (RS)
+  'gravatai': 4309209, // Gravataí (RS)
+  'guaiba': 4309308, // Guaíba (RS)
+  'igrejinha': 4310108, // Igrejinha (RS)
+  'ijui': 4310207, // Ijuí (RS)
+  'ivoti': 4310801, // Ivoti (RS)
+  'lajeado': 4311403, // Lajeado (RS)
+  'linha_nova': 4311643, // Linha Nova (RS)
+  'montenegro': 4312401, // Montenegro (RS)
+  'morro_reuter': 4312476, // Morro Reuter (RS)
+  'nova_hartz': 4313060, // Nova Hartz (RS)
+  'nova_santa_rita': 4313375, // Nova Santa Rita (RS)
+  'novo_hamburgo': 4313409, // Novo Hamburgo (RS)
+  'parobe': 4314050, // Parobé (RS)
+  'passo_fundo': 4314100, // Passo Fundo (RS)
+  'pelotas': 4314407, // Pelotas (RS)
+  'picada_cafe': 4314423, // Picada Café (RS)
+  'portao': 4314803, // Portão (RS)
+  'porto_alegre': 4314902, // Porto Alegre (RS)
+  'presidente_lucena': 4315149, // Presidente Lucena (RS)
+  'rio_grande': 4315602, // Rio Grande (RS)
+  'rolante': 4316006, // Rolante (RS)
+  'sant_ana_do_livramento': 4317103, // Sant\'Ana do Livramento (RS)
+  'santa_cruz_do_sul': 4316808, // Santa Cruz do Sul (RS)
+  'santa_maria': 4316907, // Santa Maria (RS)
+  'santa_maria_do_herval': 4316956, // Santa Maria do Herval (RS)
+  'santa_rosa': 4317202, // Santa Rosa (RS)
+  'santiago': 4317400, // Santiago (RS)
+  'santo_angelo': 4317509, // Santo Ângelo (RS)
+  'sapiranga': 4319901, // Sapiranga (RS)
+  'sapucaia_do_sul': 4320008, // Sapucaia do Sul (RS)
+  'sao_borja': 4318002, // São Borja (RS)
+  'sao_gabriel': 4318309, // São Gabriel (RS)
+  'sao_leopoldo': 4318705, // São Leopoldo (RS)
+  'taquara': 4321204, // Taquara (RS)
+  'tramandai': 4321600, // Tramandaí (RS)
+  'tres_coroas': 4321709, // Três Coroas (RS)
+  'triunfo': 4322004, // Triunfo (RS)
+  'tupandi': 4322251, // Tupandi (RS)
+  'uruguaiana': 4322400, // Uruguaiana (RS)
+  'vacaria': 4322509, // Vacaria (RS)
+  'venancio_aires': 4322608, // Venâncio Aires (RS)
+  'viamao': 4323002, // Viamão (RS)
+  'araquari': 4201307, // Araquari (SC)
+  'ararangua': 4201406, // Araranguá (SC)
+  'balneario_camboriu': 4202008, // Balneário Camboriú (SC)
+  'barra_velha': 4202107, // Barra Velha (SC)
+  'biguacu': 4202305, // Biguaçu (SC)
+  'blumenau': 4202404, // Blumenau (SC)
+  'brusque': 4202909, // Brusque (SC)
+  'cacador': 4203006, // Caçador (SC)
+  'camboriu': 4203204, // Camboriú (SC)
+  'canoinhas': 4203808, // Canoinhas (SC)
+  'chapeco': 4204202, // Chapecó (SC)
+  'concordia': 4204301, // Concórdia (SC)
+  'criciuma': 4204608, // Criciúma (SC)
+  'florianopolis': 4205407, // Florianópolis (SC)
+  'gaspar': 4205902, // Gaspar (SC)
+  'guaramirim': 4206504, // Guaramirim (SC)
+  'icara': 4207007, // Içara (SC)
+  'imbituba': 4207304, // Imbituba (SC)
+  'indaial': 4207502, // Indaial (SC)
+  'itajai': 4208203, // Itajaí (SC)
+  'itapema': 4208302, // Itapema (SC)
+  'jaragua_do_sul': 4208906, // Jaraguá do Sul (SC)
+  'joinville': 4209102, // Joinville (SC)
+  'lages': 4209300, // Lages (SC)
+  'mafra': 4210100, // Mafra (SC)
+  'navegantes': 4211306, // Navegantes (SC)
+  'palhoca': 4211900, // Palhoça (SC)
+  'rio_do_sul': 4214805, // Rio do Sul (SC)
+  'sao_bento_do_sul': 4215802, // São Bento do Sul (SC)
+  'sao_francisco_do_sul': 4216206, // São Francisco do Sul (SC)
+  'sao_jose': 4216602, // São José (SC)
+  'tijucas': 4218004, // Tijucas (SC)
+  'timbo': 4218202, // Timbó (SC)
+  'tubarao': 4218707, // Tubarão (SC)
+  'videira': 4219309, // Videira (SC)
+  'xanxere': 4219507, // Xanxerê (SC)
+  'almirante_tamandare': 4100400, // Almirante Tamandaré (PR)
+  'apucarana': 4101408, // Apucarana (PR)
+  'arapongas': 4101507, // Arapongas (PR)
+  'araucaria': 4101804, // Araucária (PR)
+  'cambe': 4103701, // Cambé (PR)
+  'campina_grande_do_sul': 4104006, // Campina Grande do Sul (PR)
+  'campo_largo': 4104204, // Campo Largo (PR)
+  'campo_mourao': 4104303, // Campo Mourão (PR)
+  'cascavel': 4104808, // Cascavel (PR)
+  'castro': 4104907, // Castro (PR)
+  'cianorte': 4105508, // Cianorte (PR)
+  'colombo': 4105805, // Colombo (PR)
+  'curitiba': 4106902, // Curitiba (PR)
+  'fazenda_rio_grande': 4107652, // Fazenda Rio Grande (PR)
+  'foz_do_iguacu': 4108304, // Foz do Iguaçu (PR)
+  'francisco_beltrao': 4108403, // Francisco Beltrão (PR)
+  'guarapuava': 4109401, // Guarapuava (PR)
+  'ibipora': 4109807, // Ibiporã (PR)
+  'irati': 4110706, // Irati (PR)
+  'londrina': 4113700, // Londrina (PR)
+  'marechal_candido_rondon': 4114609, // Marechal Cândido Rondon (PR)
+  'maringa': 4115200, // Maringá (PR)
+  'medianeira': 4115804, // Medianeira (PR)
+  'palmas': 4117602, // Palmas (PR)
+  'paranagua': 4118204, // Paranaguá (PR)
+  'paranavai': 4118402, // Paranavaí (PR)
+  'pato_branco': 4118501, // Pato Branco (PR)
+  'pinhais': 4119152, // Pinhais (PR)
+  'piraquara': 4119509, // Piraquara (PR)
+  'ponta_grossa': 4119905, // Ponta Grossa (PR)
+  'prudentopolis': 4120606, // Prudentópolis (PR)
+  'rolandia': 4122404, // Rolândia (PR)
+  'sarandi': 4126256, // Sarandi (PR)
+  'sao_jose_dos_pinhais': 4125506, // São José dos Pinhais (PR)
+  'telemaco_borba': 4127106, // Telêmaco Borba (PR)
+  'toledo': 4127700, // Toledo (PR)
+  'umuarama': 4128104, // Umuarama (PR)
+  'uniao_da_vitoria': 4128203, // União da Vitória (PR)
 };

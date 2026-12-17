@@ -24,7 +24,9 @@ void main() {
 
     test('longe da cobertura, ainda devolve a mais próxima', () {
       final n = nearestCityOf(-23.55, -46.63); // São Paulo
-      expect(n.distanceKm, greaterThan(500));
+      // Cobertura Sul: a cidade coberta mais próxima de SP fica a ~290 km.
+      expect(n.distanceKm, greaterThan(200));
+      expect(n.distanceKm, lessThan(500));
       expect(n.city.id, isNotEmpty);
     });
   });

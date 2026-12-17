@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../state/providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/alert_card.dart';
+import '../data/cities.dart';
 
 /// Central de alertas: avisos OFICIAIS do INMET (prevalecem) e a previsão
 /// AUTOMÁTICA do ClimaSul (regras sobre o modelo Open-Meteo).
@@ -155,14 +156,14 @@ class AlertsScreen extends ConsumerWidget {
             _AllClearCard(
               title: 'Varredura indisponível',
               subtitle:
-                  'A varredura das 33 cidades falhou após 3 tentativas. Verifique a conexão e puxe para atualizar.',
+                  'A varredura das ${allCities.length} cidades falhou após 3 tentativas. Verifique a conexão e puxe para atualizar.',
               positive: false,
             )
           else if (regionGroups.isEmpty)
             _AllClearCard(
               title: 'Panorama regional tranquilo',
               subtitle:
-                  'Nenhuma condição severa agregada nas 33 cidades monitoradas nos próximos 3 dias.',
+                  'Nenhuma condição severa agregada nas ${allCities.length} cidades monitoradas nos próximos 3 dias.',
             )
           else
             ...regionGroups.map(
@@ -199,11 +200,11 @@ class AlertsScreen extends ConsumerWidget {
               children: [
                 Text(
                   'OFICIAL · INMET — avisos emitidos pelo Instituto Nacional de '
-                  'Meteorologia para o RS, com níveis amarelo (Perigo Potencial), '
+                  'Meteorologia para a Região Sul, com níveis amarelo (Perigo Potencial), '
                   'laranja (Perigo) e vermelho (Grande Perigo). Válidos para municípios '
                   'específicos (geocodes IBGE). Sempre verifique inmet.gov.br.\n\n'
                   'AUTOMÁTICO · ClimaSul — regras determinísticas sobre o modelo do '
-                  'Open-Meteo para as 33 cidades da cobertura:\n'
+                  'Open-Meteo para as ${allCities.length} cidades da cobertura:\n'
                   '• Trovoada e granizo — códigos WMO 95/96/99\n'
                   '• Chuva intensa — ≥ 20/45/70 mm por dia ou ≥ 5/15/30 mm por hora\n'
                   '• Rajadas de vento — ≥ 50/70/90 km/h\n'
@@ -272,8 +273,8 @@ class AlertsScreen extends ConsumerWidget {
         if (feed.alerts.isEmpty) {
           return const [
             _AllClearCard(
-              title: 'Nenhum aviso do INMET para o RS',
-              subtitle: 'O INMET não emitiu avisos de perigo/potencial para o Rio Grande do Sul neste momento.',
+              title: 'Nenhum aviso do INMET para o Sul',
+              subtitle: 'O INMET não emitiu avisos de perigo/potencial para o RS, SC ou PR neste momento.',
             ),
           ];
         }

@@ -19,18 +19,52 @@ class InmetOfficialService {
 
   final http.Client _client;
 
-  static const _endpoint =
-      'https://radarmeteorologico.com.br/api/v1/alertas?uf=RS';
+  static const _states = ['RS', 'SC', 'PR'];
+  static const _endpointBase =
+      'https://radarmeteorologico.com.br/api/v1/alertas';
 
-  Future<InmetOfficialFeed> fetchRsAlerts() async {
-    final resp = await _client
-        .get(Uri.parse(_endpoint))
-        .timeout(const Duration(seconds: 10));
-    if (resp.statusCode != 200) {
-      throw InmetException('HTTP ${resp.statusCode}');
+  /// Consulta os três estados em paralelo e mescla os avisos (deduplicados
+  /// por id). Se um estado falhar, os demais ainda são entregues; só lança
+  /// exceção se todos falharem.
+  Future<InmetOfficialFeed> fetchSulAlerts() async {
+    final feeds = await Future.wait(_states.map((uf) async {
+      try {
+        final resp = await _client
+            .get(Uri.parse('$_endpointBase?uf=$uf'))
+            .timeout(const Duration(seconds: 10));
+        if (resp.statusCode == 200) {
+          return jsonDecode(resp.body) as Map<String, dynamic>;
+        }
+      } catch (_) {
+        // tolerado — cobrimos com o(s) outro(s) estado(s)
+      }
+      return null;
+    }));
+    final ok = feeds.whereType<Map<String, dynamic>>().toList();
+    if (ok.isEmpty) {
+      throw const InmetException('Falha ao consultar o INMET (RS/SC/PR).');
     }
-    final json = jsonDecode(resp.body) as Map<String, dynamic>;
-    return parseFeed(json, DateTime.now());
+    final seen = <int>{};
+    final merged = <Map>[];
+    DateTime? latest;
+    String? atribuicao;
+    for (final f in ok) {
+      atribuicao ??= f['atribuicao']?.toString();
+      final upd = _parseDate(f['atualizado_em']?.toString());
+      if (upd != null && (latest == null || upd.isAfter(latest))) {
+        latest = upd;
+      }
+      for (final item in (f['alertas'] as List?) ?? const []) {
+        if (item is! Map) continue;
+        final id = (item['id'] as num?)?.toInt() ?? 0;
+        if (seen.add(id)) merged.add(item);
+      }
+    }
+    return parseFeed({
+      'alertas': merged,
+      'atualizado_em': latest?.toIso8601String(),
+      'atribuicao': atribuicao ?? 'Dados via https://radarmeteorologico.com.br',
+    }, DateTime.now());
   }
 
   /// Parse puro (testável): extrai alertas e casa geocodes com as cidades do app.
@@ -53,15 +87,15 @@ class InmetOfficialService {
         for (final code in geocodes)
           if (cityIdByCode[code] != null) cityIdByCode[code]!,
       };
-      // Cobertura: se o aviso atinge RS e não casa com cidades específicas
-      // (ex.: aviso nacional), considera todas as cidades do app.
+      // Cobertura: se o aviso atinge a Região Sul e não casa com cidades
+      // específicas (ex.: aviso geral), considera todas as cidades do app.
       final states = ((item['estados'] as List?) ?? const [])
           .map((s) => s.toString().toUpperCase())
           .toList();
-      final coversRs = states.contains('RS');
+      final coversSul = states.any(_states.contains);
       final effectiveMatches = matchedCityIds.isNotEmpty
           ? matchedCityIds
-          : (coversRs ? allCities.map((c) => c.id).toSet() : <String>{});
+          : (coversSul ? allCities.map((c) => c.id).toSet() : <String>{});
 
       alerts.add(OfficialInmetAlert(
         id: (item['id'] as num?)?.toInt() ?? 0,

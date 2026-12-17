@@ -6,6 +6,7 @@ import 'cities_screen.dart';
 import '../state/providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/brand.dart';
+import '../data/cities.dart';
 
 /// Aba "Mais": sobre a marca, opções, fontes de dados e compartilhar.
 class MoreScreen extends ConsumerWidget {
@@ -23,7 +24,7 @@ class MoreScreen extends ConsumerWidget {
         const SizedBox(height: 6),
         Center(
           child: Text(
-            'Previsão do tempo com olhar regional para o Vale dos Sinos\ne a Grande Porto Alegre.',
+            'Previsão do tempo com olhar regional para todo o\nSul do Brasil: RS, SC e PR.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: context.cl.textSecondary,
@@ -42,7 +43,7 @@ class MoreScreen extends ConsumerWidget {
               _MoreRow(
                 icon: Icons.location_city_rounded,
                 tint: AppColors.sky,
-                title: 'Todas as 33 cidades',
+                title: 'Todas as ${allCities.length} cidades',
                 subtitle: 'Buscar, favoritar e acompanhar',
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -72,10 +73,10 @@ class MoreScreen extends ConsumerWidget {
                 icon: Icons.ios_share_rounded,
                 tint: AppColors.green,
                 title: 'Compartilhar o ClimaSul',
-                subtitle: 'Indique para quem vive no Vale e em POA',
+                subtitle: 'Indique para quem vive no Sul do Brasil',
                 onTap: () => Share.share(
                   'Estou usando o ClimaSul — previsão do tempo, radar de chuva e '
-                  'alertas do INMET para o Vale dos Sinos e a Grande Porto Alegre. '
+                  'alertas do INMET para o Rio Grande do Sul, Santa Catarina e o Paraná. '
                   'O tempo da nossa região! #ClimaSul',
                   subject: 'ClimaSul — o tempo da nossa região',
                 ),
@@ -152,7 +153,7 @@ class MoreScreen extends ConsumerWidget {
         const SizedBox(height: 14),
         Center(
           child: Text(
-            'Versão 1.0.0 · Feito no Rio Grande do Sul',
+            'Versão 1.1.0 · Feito no Sul do Brasil',
             style: TextStyle(color: context.cl.textTertiary, fontSize: 10),
           ),
         ),
@@ -383,11 +384,11 @@ class _SourcesSheet extends StatelessWidget {
 
   static const _sources = [
     ('Open-Meteo', 'Previsão do tempo e qualidade do ar (CC BY 4.0) · modelos ECMWF/GFS/ICON'),
-    ('INMET — Instituto Nacional de Meteorologia', 'Avisos oficiais de perigo (amarelo, laranja, vermelho) para o RS · dados via radarmeteorologico.com.br'),
+    ('INMET — Instituto Nacional de Meteorologia', 'Avisos oficiais de perigo (amarelo, laranja, vermelho) para RS, SC e PR · dados via radarmeteorologico.com.br'),
     ('RainViewer', 'Radar de precipitação global · uso livre com atribuição (rainviewer.com)'),
     ('Esri · Maxar · Earthstar Geographics', 'Mapa-base de satélite e inventário de tiles'),
     ('© OpenStreetMap contributors', 'Coordenadas e limites dos municípios'),
-    ('IBGE — Serviços de Dados', 'Códigos IBGE dos 33 municípios (alertas cruzados)'),
+    ('IBGE — Serviços de Dados', 'Códigos IBGE de todos os municípios cobertos (alertas cruzados)'),
   ];
 
   @override
@@ -478,7 +479,7 @@ class _AboutSheet extends StatelessWidget {
         const SizedBox(height: 16),
         Text(
           'ClimaSul é o aplicativo de referência meteorológica regional para '
-          'quem vive no Vale dos Sinos e na Grande Porto Alegre — previsão '
+          'de quem vive no Sul do Brasil — previsão '
           'precisa por cidade, radar de chuva em tempo real, alertas oficiais '
           'do INMET e estatísticas locais.',
           textAlign: TextAlign.center,
@@ -535,7 +536,7 @@ class _AboutSheet extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          '33 cidades monitoradas · 2 regiões · dados abertos.',
+          '${allCities.length} cidades monitoradas · 3 estados · dados abertos.',
           style: TextStyle(
               color: context.cl.textSecondary,
               fontSize: 11,

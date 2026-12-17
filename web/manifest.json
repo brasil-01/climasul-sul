@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#082D5B",
     "theme_color": "#082D5B",
-    "description": "Previsão do tempo regional para o Vale dos Sinos e a Grande Porto Alegre (RS).",
+    "description": "Previsão do tempo para todo o Sul do Brasil: RS, SC e PR.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
